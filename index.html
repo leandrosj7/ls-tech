@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LS TECH — Gerador de Orçamentos</title>
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --bg-card: #111827;
+      --bg-panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #f87171;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(245, 158, 11, 0.55);
+      --warning-text: #fde68a;
+      --warning-strong: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* ===== TELA DE LOGIN LS TECH ===== */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0b1120 0%, #0f172a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      padding: 1rem;
+    }
+
+    .login-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .login-logo {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .login-subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0.25rem 0 1.5rem;
+    }
+
+    .login-group {
+      text-align: left;
+      margin-bottom: 1rem;
+    }
+
+    .login-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 0.35rem;
+    }
+
+    .login-group input {
+      width: 100%;
+      padding: 0.72rem;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .login-group input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-login-entrar {
+      width: 100%;
+      padding: 0.85rem;
+      margin-top: 0.5rem;
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .btn-login-entrar:hover {
+      background: #0369a1;
+    }
+
+    .login-erro {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin: 0.5rem 0 0;
+    }
+
+    /* ===== TOPBAR & LAYOUT DO GERADOR ===== */
+    .login-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--bg-panel);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-brand {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-pill {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .btn-login-sair {
+      background: var(--border);
+      color: var(--text);
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-login-sair:hover {
+      background: #475569;
+    }
+
+    .btn-catalogo {
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-catalogo:hover {
+      background: #0369a1;
+    }
+
+    .btn-topbar-sec {
+      padding: 6px 14px;
+      font-size: 0.85rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--bg-panel);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+    }
+
+    .alerta-aberto {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .alerta-aberto strong {
+      color: var(--warning-strong);
+    }
+
+    .pix-locked-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pix-locked-input {
+      cursor: default;
+      background: #0b1324 !important;
+      color: #e2e8f0 !important;
+    }
+
+    .filtros {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filtro-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .filtro-btn.ativo {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .servicos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .servico-item {
+      border: 1px solid var(--border);
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .servico-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .badge-pago {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      font-weight: 700;
+    }
+
+    .badge-aguardando {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .select-status {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 6px;
+    }
+
+    .resumo-linha {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed #1e293b;
+      font-size: 0.95rem;
+    }
+
+    .total-box {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--success);
+      margin-top: 12px;
+    }
+
+    .split-box {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .split-pill {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .acoes {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .btn-primario {
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sucesso {
+      background: #15803d;
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sucesso:hover {
+      background: #166534;
+    }
+
+    .btn-secundario {
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-copiar {
+      padding: 10px 12px;
+      white-space: nowrap;
+    }
+
+    .btn-perigo {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .bloqueado {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .pix-box {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .qr-frame img {
+      display: block;
+      width: 168px;
+      height: 168px;
+      object-fit: contain;
+    }
+
+    .pix-code {
+      font-size: 0.85rem;
+      word-break: break-word;
+      color: #cbd5e1;
+      max-width: 560px;
+      margin-top: 4px;
+    }
+
+    .aprovacao-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    /* ===== MODAIS ADMIN & COLABORADOR ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 99990;
+      padding: 1rem;
+    }
+
+    .modal-overlay.aberto {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-card.wide {
+      max-width: 1040px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--bg-panel);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-fechar {
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .catalogo-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 0.7fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .colab-form {
+      display: grid;
+      grid-template-columns: 1.4fr 1.1fr 1.1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .clientes-toolbar {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr auto auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .catalogo-form,
+      .colab-form,
+      .clientes-toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .catalogo-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .catalogo-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 0.7fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid var(--bg-panel);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .colab-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #0f172a;
+      border: 1px solid var(--bg-panel);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    @media (max-width: 700px) {
+      .catalogo-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .catalogo-row input,
+    .catalogo-row select,
+    .catalogo-form input,
+    .catalogo-form select,
+    .colab-form input,
+    .clientes-toolbar input,
+    .clientes-toolbar select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-dark);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .status-ativo {
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .status-inativo {
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--bg-panel);
+      border-radius: 10px;
+    }
+
+    table.clientes-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 720px;
+    }
+
+    table.clientes-table th,
+    table.clientes-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--bg-panel);
+    }
+
+    table.clientes-table th {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    table.clientes-table tbody tr:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .clientes-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* Oculta login, modais, barra superior, alertas e botões na exportação/impressão em PDF */
+    @media print {
+      .login-overlay,
+      .login-topbar,
+      .modal-overlay,
+      .filtros,
+      .acoes,
+      .alerta-aberto,
+      .no-print {
+        display: none !important;
+      }
+
+      #app-orcamento {
+        display: block !important;
+      }
+
+      body {
+        background: #fff;
+        color: #0f172a;
+      }
+
+      .card,
+      .servico-item,
+      .pix-box,
+      .split-pill {
+        background: #fff;
+        color: #0f172a;
+        border-color: #cbd5e1;
+      }
+
+      .qr-frame {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .bloqueado {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. TELA DE LOGIN LS TECH -->
+  <div id="tela-login" class="login-overlay">
+    <div class="login-card">
+      <div class="login-logo">LS TECH</div>
+      <p class="login-subtitle">Gerador de Orçamentos • Acesso Restrito</p>
+
+      <form id="form-login" onsubmit="realizarLogin(event)">
+        <div class="login-group">
+          <label for="login-usuario">Usuário</label>
+          <input type="text" id="login-usuario" placeholder="Digite seu usuário" required autocomplete="username" />
+        </div>
+
+        <div class="login-group">
+          <label for="login-senha">Senha</label>
+          <input type="password" id="login-senha" placeholder="Digite sua senha" required autocomplete="current-password" />
+        </div>
+
+        <p id="login-erro" class="login-erro" style="display: none;">Usuário, senha inválidos ou conta inativa.</p>
+
+        <button type="submit" class="btn-login-entrar">Entrar no Sistema</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. APLICAÇÃO PRINCIPAL (OCULTA ATÉ O LOGIN) -->
+  <div id="app-orcamento" style="display: none;">
+    <header class="login-topbar">
+      <span class="topbar-brand">LS TECH — Orçamentos Offline</span>
+      <div class="topbar-actions">
+        <span id="usuario-logado-label" style="font-size: 0.85rem; color: #94a3b8;"></span>
+        <span id="perfil-logado-pill" class="role-pill"></span>
+        <button type="button" id="btn-abrir-orcamentos" onclick="abrirModalOrcamentos()" class="btn-secundario btn-topbar-sec" style="display: none;">
+          Orçamentos
+        </button>
+        <button type="button" id="btn-abrir-clientes" onclick="abrirModalClientes()" class="btn-secundario btn-topbar-sec" style="display: none;">
+          Clientes
+        </button>
+        <button type="button" id="btn-abrir-catalogo" onclick="abrirModalCatalogo()" class="btn-catalogo" style="display: none;">
+          Editar Serviços / Preços
+        </button>
+        <button type="button" id="btn-abrir-colaboradores" onclick="abrirModalColaboradores()" class="btn-secundario btn-topbar-sec" style="display: none;">
+          Colaboradores
+        </button>
+        <button type="button" onclick="sairSistema()" class="btn-login-sair">Sair</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Dados do Cliente -->
+      <section class="card">
+        <h2>1. Nome e Contato do Cliente</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cliente-nome">Nome completo *</label>
+            <input type="text" id="cliente-nome" placeholder="Ex.: Maria Souza" oninput="atualizarEstado()" />
+          </div>
+          <div class="field">
+            <label for="cliente-telefone">WhatsApp / Telefone *</label>
+            <input type="tel" id="cliente-telefone" placeholder="Ex.: (81) 99999-9999" oninput="atualizarEstado()" />
+          </div>
+          <div class="field">
+            <label for="cliente-endereco">Endereço / Bairro</label>
+            <input type="text" id="cliente-endereco" placeholder="Ex.: Centro, Caruaru - PE" oninput="atualizarEstado()" />
+          </div>
+        </div>
+        <div id="alerta-orcamento-aberto" class="alerta-aberto"></div>
+      </section>
+
+      <!-- Serviços e Cabeamento -->
+      <section id="secao-servicos" class="card bloqueado">
+        <h2>2. Escolha dos Serviços e Materiais</h2>
+        <div class="filtros no-print">
+          <button type="button" class="filtro-btn ativo" data-filtro="todos" onclick="filtrarServicos('todos', this)">Todos</button>
+          <button type="button" class="filtro-btn" data-filtro="seguranca" onclick="filtrarServicos('seguranca', this)">Segurança</button>
+          <button type="button" class="filtro-btn" data-filtro="eletrica" onclick="filtrarServicos('eletrica', this)">Elétrica</button>
+        </div>
+        <div id="servicos-grid" class="servicos-grid"></div>
+      </section>
+
+      <!-- Pagamento e Resumo -->
+      <section class="card">
+        <h2>3. Pagamento e Exportação PDF</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="forma-pagamento">Forma de pagamento</label>
+            <select id="forma-pagamento" onchange="renderResumo()">
+              <option value="pix">Pix (à vista)</option>
+              <option value="dinheiro">Dinheiro / Espécie</option>
+              <option value="cartao">Cartão de Crédito (até 6x)</option>
+            </select>
+          </div>
+          <div class="field" id="parcelas-wrap" style="display: none;">
+            <label for="parcelas">Parcelamento (juros diferencial)</label>
+            <select id="parcelas" onchange="renderResumo()">
+              <option value="1">1x (sem acréscimo)</option>
+              <option value="2">2x (+4%)</option>
+              <option value="3">3x (+6%)</option>
+              <option value="4">4x (+8%)</option>
+              <option value="5">5x (+10%)</option>
+              <option value="6">6x (+12%)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="chave-pix">Chave Pix LS TECH — Celular</label>
+            <div class="pix-locked-row">
+              <input
+                type="text"
+                id="chave-pix"
+                class="pix-locked-input"
+                value="+5581999918017"
+                readonly
+                aria-readonly="true"
+                title="Chave Pix oficial LS TECH"
+              />
+              <button type="button" class="btn-secundario btn-copiar no-print" onclick="copiarChavePix(this)">
+                Copiar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="resumo-itens" style="margin-top: 16px;"></div>
+        <div id="total-geral" class="total-box">Total: R$ 0,00</div>
+        <div class="split-box">
+          <div id="entrada-50-box" class="split-pill">Entrada (50%): R$ 0,00</div>
+          <div id="restante-50-box" class="split-pill">Restante na entrega (50%): R$ 0,00</div>
+        </div>
+
+        <div class="pix-box" id="pix-box">
+          <div class="qr-frame">
+            <img
+              id="qr-pix-img"
+              src="assets/pix-qr-lstech.png"
+              alt="QR Code Pix LS TECH"
+              onerror="this.closest('.qr-frame').style.display='none';"
+            />
+          </div>
+          <div>
+            <strong>QR Code Pix Estático (entrada de 50% — cliente digita o valor)</strong>
+            <div id="pix-payload" class="pix-code">Chave: +5581999918017 • Entrada (50%): R$ 0,00 • Restante na entrega: R$ 0,00</div>
+            <a id="link-aprovacao-whatsapp" class="aprovacao-link" href="#" target="_blank" rel="noopener">
+              Aprovar orçamento no WhatsApp LS TECH →
+            </a>
+          </div>
+        </div>
+
+        <div class="acoes">
+          <button type="button" class="btn-primario" onclick="exportarPDF()">Exportar / Imprimir PDF</button>
+          <button type="button" class="btn-sucesso" id="btn-confirmar-entrada" onclick="confirmarEntrada50()">
+            Confirmar Entrada 50% (Aprovar)
+          </button>
+          <button type="button" class="btn-secundario" onclick="alternarAprovacao()">
+            Alternar Status: <span id="status-aprovacao-txt">Pendente</span>
+          </button>
+          <button type="button" class="btn-secundario" onclick="limparOrcamento()">Limpar Orçamento</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 3. MODAL ORÇAMENTOS & STATUS (ADMIN E COLABORADOR FILTRADO) -->
+  <div id="modal-orcamentos" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-orcamentos-titulo">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 id="modal-orcamentos-titulo" style="margin: 0;">Orçamentos &amp; Status (Admin)</h3>
+        <button type="button" class="modal-fechar" onclick="fecharModalOrcamentos()">Fechar</button>
+      </div>
+
+      <div class="clientes-toolbar">
+        <div>
+          <label for="filtro-orc-busca" style="font-size:0.78rem; color:#cbd5e1;">Buscar cliente, telefone ou operador</label>
+          <input type="text" id="filtro-orc-busca" placeholder="Ex.: Maria ou Leandro" oninput="renderOrcamentosModal()" />
+        </div>
+        <div>
+          <label for="filtro-orc-status" style="font-size:0.78rem; color:#cbd5e1;">Status</label>
+          <select id="filtro-orc-status" onchange="renderOrcamentosModal()">
+            <option value="">Todos</option>
+            <option value="pendente">Pendente de aprovação</option>
+            <option value="aprovado">Aprovado</option>
+            <option value="realizado">Realizado</option>
+            <option value="cancelado">Cancelado / Não realizado</option>
+          </select>
+        </div>
+        <button type="button" class="btn-primario" id="btn-exportar-orc-csv" style="padding: 9px 14px;" onclick="exportarOrcamentosCsv()">Exportar CSV</button>
+        <button type="button" class="btn-secundario" style="padding: 9px 14px;" onclick="renderOrcamentosModal()">Atualizar</button>
+      </div>
+
+      <div id="orcamentos-meta" class="clientes-meta"></div>
+
+      <div class="table-wrap">
+        <table class="clientes-table">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Itens</th>
+              <th>Total / 50%</th>
+              <th>Operador</th>
+              <th>Data</th>
+              <th>Status</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="orcamentos-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MODAL CLIENTES CADASTRADOS (ADMIN E COLABORADOR FILTRADO) -->
+  <div id="modal-clientes" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-clientes-titulo">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 id="modal-clientes-titulo" style="margin: 0;">Clientes Cadastrados &amp; Auditoria (Admin)</h3>
+        <button type="button" class="modal-fechar" onclick="fecharModalClientes()">Fechar</button>
+      </div>
+
+      <div class="clientes-toolbar">
+        <div>
+          <label for="filtro-cliente-busca" style="font-size:0.78rem; color:#cbd5e1;">Buscar por nome ou telefone</label>
+          <input type="text" id="filtro-cliente-busca" placeholder="Ex.: Maria ou 8199999" oninput="renderClientesModal()" />
+        </div>
+        <div id="filtro-cliente-colab-wrap">
+          <label for="filtro-cliente-colab" style="font-size:0.78rem; color:#cbd5e1;">Colaborador que cadastrou</label>
+          <select id="filtro-cliente-colab" onchange="renderClientesModal()">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <button type="button" class="btn-primario" id="btn-exportar-cli-csv" style="padding: 9px 14px;" onclick="exportarClientesCsv()">Exportar CSV</button>
+        <button type="button" class="btn-secundario" style="padding: 9px 14px;" onclick="renderClientesModal()">Atualizar</button>
+      </div>
+
+      <div id="clientes-meta" class="clientes-meta"></div>
+
+      <div class="table-wrap">
+        <table class="clientes-table">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Telefone / WhatsApp</th>
+              <th>Endereço</th>
+              <th>Cadastrado por</th>
+              <th>Data</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="clientes-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. MODAL PARA EDITAR SERVIÇOS E PREÇOS (SOMENTE ADMIN) -->
+  <div id="modal-catalogo" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-catalogo-titulo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-catalogo-titulo" style="margin: 0;">Editar Serviços e Preços (Admin)</h3>
+        <button type="button" class="modal-fechar" onclick="fecharModalCatalogo()">Fechar</button>
+      </div>
+
+      <form class="catalogo-form" onsubmit="adicionarServicoCatalogo(event)">
+        <div>
+          <label for="novo-servico-nome" style="font-size:0.78rem; color:#cbd5e1;">Nome do serviço/item</label>
+          <input type="text" id="novo-servico-nome" placeholder="Ex.: Motor Portão Deslizante" required />
+        </div>
+        <div>
+          <label for="novo-servico-cat" style="font-size:0.78rem; color:#cbd5e1;">Categoria</label>
+          <select id="novo-servico-cat">
+            <option value="seguranca">Segurança</option>
+            <option value="eletrica">Elétrica</option>
+          </select>
+        </div>
+        <div>
+          <label for="novo-servico-un" style="font-size:0.78rem; color:#cbd5e1;">Unidade</label>
+          <select id="novo-servico-un">
+            <option value="un">un</option>
+            <option value="m">m</option>
+          </select>
+        </div>
+        <div>
+          <label for="novo-servico-preco" style="font-size:0.78rem; color:#cbd5e1;">Preço (R$)</label>
+          <input type="number" id="novo-servico-preco" min="0" step="0.01" placeholder="150.00" required />
+        </div>
+        <button type="submit" class="btn-primario" style="padding: 9px 14px;">Adicionar</button>
+      </form>
+
+      <div id="catalogo-lista" class="catalogo-lista"></div>
+
+      <div class="acoes" style="justify-content: space-between;">
+        <button type="button" class="btn-secundario" onclick="restaurarCatalogoPadrao()">Restaurar Padrão</button>
+        <button type="button" class="btn-primario" onclick="salvarEFecharCatalogo()">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. MODAL CADASTRO DE COLABORADORES (SOMENTE ADMIN) -->
+  <div id="modal-colaboradores" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-colab-titulo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-colab-titulo" style="margin: 0;">Cadastro de Colaboradores (Admin)</h3>
+        <button type="button" class="modal-fechar" onclick="fecharModalColaboradores()">Fechar</button>
+      </div>
+
+      <form class="colab-form" onsubmit="criarColaborador(event)">
+        <div>
+          <label for="colab-nome" style="font-size:0.78rem; color:#cbd5e1;">Nome completo</label>
+          <input type="text" id="colab-nome" placeholder="Ex.: Carlos Técnico" required />
+        </div>
+        <div>
+          <label for="colab-usuario" style="font-size:0.78rem; color:#cbd5e1;">Usuário de login</label>
+          <input type="text" id="colab-usuario" placeholder="Ex.: carlos" required />
+        </div>
+        <div>
+          <label for="colab-senha" style="font-size:0.78rem; color:#cbd5e1;">Senha inicial</label>
+          <input type="password" id="colab-senha" placeholder="Mín. 4 caracteres" minlength="4" required />
+        </div>
+        <button type="submit" class="btn-primario" style="padding: 9px 14px;">Cadastrar</button>
+      </form>
+
+      <div id="colaboradores-lista" class="catalogo-lista"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ===== 1. AUTENTICAÇÃO & PERFIS ===== */
+    const ADMIN_USER = {
+      usuario: "admin",
+      nome: "Administrador LS TECH",
+      senha: "lstech123",
+      role: "admin",
+      ativo: true
+    };
+
+    const COLABORADORES_PADRAO = [
+      {
+        id: "colab-leandro",
+        nome: "Leandro",
+        usuario: "leandro",
+        senha: "lstech2026",
+        role: "colaborador",
+        ativo: true
+      }
+    ];
+
+    const COMPANY_WHATSAPP = "5581999918017";
+    const CHAVE_PIX_FIXA = "+5581999918017";
+    const CATALOGO_STORAGE_KEY = "lstech_catalogo_servicos";
+    const ESTADO_STORAGE_KEY = "lstech_orcamento_state";
+    const COLAB_STORAGE_KEY = "lstech_colaboradores";
+    const CLIENTES_STORAGE_KEY = "lstech_clientes_db";
+    const ORCAMENTOS_STORAGE_KEY = "lstech_orcamentos_db";
+    const SESSAO_KEY = "lstech_sessao";
+
+    const SERVICOS_PADRAO = [
+      { id: "cam-hd", nome: "Câmera Segurança (Instalação)", categoria: "seguranca", unidade: "un", preco: 180 },
+      { id: "fechadura", nome: "Fechadura Eletrônica Digital", categoria: "seguranca", unidade: "un", preco: 450 },
+      { id: "cerca", nome: "Cerca Elétrica (Metro Linear)", categoria: "seguranca", unidade: "m", preco: 45 },
+      { id: "utp", nome: "Cabo de Rede UTP Cat6", categoria: "seguranca", unidade: "m", preco: 4.5 },
+      { id: "fio-eletrico", nome: "Cabeamento Elétrico 2,5mm", categoria: "eletrica", unidade: "m", preco: 5.0 },
+      { id: "quadro", nome: "Montagem / Revisão de Quadro", categoria: "eletrica", unidade: "un", preco: 320 }
+    ];
+
+    let colaboradores = carregarColaboradores();
+    let servicosCatalogo = carregarCatalogo();
+    let catalogoRascunho = [];
+    let sessaoAtual = null;
+
+    const JUROS_PARCELA = { 1: 1, 2: 1.04, 3: 1.06, 4: 1.08, 5: 1.10, 6: 1.12 };
+
+    const state = {
+      filtro: "todos",
+      quantidades: {},
+      approved: false,
+      entrada50Pago: false
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const sessaoSalva = lerSessao();
+      if (sessaoSalva) {
+        liberarGerador(sessaoSalva);
+      }
+      renderServicos();
+      carregarEstadoSalvo();
+      iniciarGuardiaoChavePix();
+      renderResumo();
+      verificarAlertaOrcamentoAberto();
+    });
+
+    function carregarColaboradores() {
+      try {
+        const raw = localStorage.getItem(COLAB_STORAGE_KEY);
+        if (!raw) return COLABORADORES_PADRAO.map(c => ({ ...c }));
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      } catch (_) {}
+      return COLABORADORES_PADRAO.map(c => ({ ...c }));
+    }
+
+    function persistirColaboradores() {
+      localStorage.setItem(COLAB_STORAGE_KEY, JSON.stringify(colaboradores));
+    }
+
+    function lerSessao() {
+      try {
+        const raw = sessionStorage.getItem(SESSAO_KEY);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        if (!s || !s.usuario || !s.role) return null;
+        if (s.usuario === ADMIN_USER.usuario) {
+          return { usuario: ADMIN_USER.usuario, nome: ADMIN_USER.nome, role: "admin" };
+        }
+        const colab = colaboradores.find(c => c.usuario === s.usuario && c.ativo);
+        if (!colab) return null;
+        return { usuario: colab.usuario, nome: colab.nome, role: "colaborador" };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function isAdmin() {
+      return sessaoAtual && sessaoAtual.role === "admin";
+    }
+
+    function realizarLogin(event) {
+      event.preventDefault();
+      const user = document.getElementById("login-usuario").value.trim().toLowerCase();
+      const pass = document.getElementById("login-senha").value;
+      const erro = document.getElementById("login-erro");
+
+      let autenticado = null;
+      if (user === ADMIN_USER.usuario && pass === ADMIN_USER.senha) {
+        autenticado = { usuario: ADMIN_USER.usuario, nome: ADMIN_USER.nome, role: "admin" };
+      } else {
+        const colab = colaboradores.find(c => c.usuario === user && c.ativo && c.senha === pass);
+        if (colab) {
+          autenticado = { usuario: colab.usuario, nome: colab.nome, role: "colaborador" };
+        }
+      }
+
+      if (autenticado) {
+        sessaoAtual = autenticado;
+        sessionStorage.setItem(SESSAO_KEY, JSON.stringify(autenticado));
+        erro.style.display = "none";
+        liberarGerador(autenticado);
+        verificarAlertaOrcamentoAberto();
+      } else {
+        erro.style.display = "block";
+        document.getElementById("login-senha").value = "";
+      }
+    }
+
+    function liberarGerador(sessao) {
+      sessaoAtual = sessao;
+      document.getElementById("tela-login").style.display = "none";
+      document.getElementById("app-orcamento").style.display = "block";
+
+      const label = document.getElementById("usuario-logado-label");
+      const pill = document.getElementById("perfil-logado-pill");
+      const btnOrcamentos = document.getElementById("btn-abrir-orcamentos");
+      const btnClientes = document.getElementById("btn-abrir-clientes");
+      const btnCatalogo = document.getElementById("btn-abrir-catalogo");
+      const btnColab = document.getElementById("btn-abrir-colaboradores");
+      const btnExportOrc = document.getElementById("btn-exportar-orc-csv");
+      const btnExportCli = document.getElementById("btn-exportar-cli-csv");
+
+      if (label) label.textContent = `Operador: ${sessao.nome}`;
+      if (pill) pill.textContent = sessao.role === "admin" ? "ADMIN" : "COLABORADOR";
+
+      const admin = sessao.role === "admin";
+      if (btnOrcamentos) {
+        btnOrcamentos.style.display = "inline-block";
+        btnOrcamentos.textContent = admin ? "Orçamentos" : "Meus Orçamentos";
+      }
+      if (btnClientes) {
+        btnClientes.style.display = "inline-block";
+        btnClientes.textContent = admin ? "Clientes" : "Meus Clientes";
+      }
+      if (btnExportOrc) btnExportOrc.style.display = admin ? "inline-block" : "none";
+      if (btnExportCli) btnExportCli.style.display = admin ? "inline-block" : "none";
+      if (btnCatalogo) btnCatalogo.style.display = admin ? "inline-block" : "none";
+      if (btnColab) btnColab.style.display = admin ? "inline-block" : "none";
+      if (!admin) {
+        fecharModalCatalogo();
+        fecharModalColaboradores();
+      }
+    }
+
+    function sairSistema() {
+      fecharModalOrcamentos();
+      fecharModalClientes();
+      fecharModalCatalogo();
+      fecharModalColaboradores();
+      sessaoAtual = null;
+      sessionStorage.removeItem(SESSAO_KEY);
+      document.getElementById("app-orcamento").style.display = "none";
+      document.getElementById("tela-login").style.display = "flex";
+      document.getElementById("form-login").reset();
+    }
+
+    /* ===== 2. PROTEÇÃO DA CHAVE PIX FIXA ===== */
+    function aplicarBloqueioChavePix() {
+      const input = document.getElementById("chave-pix");
+      if (!input) return;
+      input.value = CHAVE_PIX_FIXA;
+      input.setAttribute("readonly", "readonly");
+      input.setAttribute("aria-readonly", "true");
+      input.removeAttribute("disabled");
+    }
+
+    function iniciarGuardiaoChavePix() {
+      aplicarBloqueioChavePix();
+      const input = document.getElementById("chave-pix");
+      if (!input) return;
+
+      const observer = new MutationObserver(() => {
+        if (input.value !== CHAVE_PIX_FIXA || !input.hasAttribute("readonly") || input.hasAttribute("disabled")) {
+          aplicarBloqueioChavePix();
+          renderResumo();
+        }
+      });
+
+      observer.observe(input, {
+        attributes: true,
+        attributeFilter: ["value", "readonly", "disabled"]
+      });
+
+      input.addEventListener("input", () => {
+        aplicarBloqueioChavePix();
+        renderResumo();
+      });
+
+      input.addEventListener("keydown", (e) => {
+        const atalhoCopia = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c";
+        if (!atalhoCopia && e.key !== "Tab") {
+          e.preventDefault();
+          aplicarBloqueioChavePix();
+        }
+      });
+    }
+
+    function copiarChavePix(btn) {
+      aplicarBloqueioChavePix();
+      const original = btn ? btn.textContent : "Copiar";
+      const feedback = () => {
+        if (!btn) return;
+        btn.textContent = "Copiado!";
+        setTimeout(() => { btn.textContent = original; }, 1500);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(CHAVE_PIX_FIXA).then(feedback).catch(() => {
+          copiarFallback(feedback);
+        });
+      } else {
+        copiarFallback(feedback);
+      }
+    }
+
+    function copiarFallback(cb) {
+      const temp = document.createElement("textarea");
+      temp.value = CHAVE_PIX_FIXA;
+      temp.setAttribute("readonly", "");
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(temp);
+      if (cb) cb();
+    }
+
+    /* ===== 3. HISTÓRICO, ALERTA EM ABERTO, 50% & STATUS ===== */
+    function carregarOrcamentosDb() {
+      try {
+        const raw = localStorage.getItem(ORCAMENTOS_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function salvarOrcamentosDb(lista) {
+      localStorage.setItem(ORCAMENTOS_STORAGE_KEY, JSON.stringify(lista));
+    }
+
+    function buscarOrcamentosEmAberto(nome, telefone) {
+      const telDigitos = String(telefone || "").replace(/\D/g, "");
+      const nomeNorm = String(nome || "").trim().toLowerCase();
+      if (!nomeNorm && telDigitos.length < 8) return [];
+
+      const db = carregarOrcamentosDb();
+      return db.filter(o => {
+        const emAberto = o.status === "pendente" || o.status === "aprovado";
+        if (!emAberto) return false;
+
+        const telDb = String(o.telefone || "").replace(/\D/g, "");
+        const nomeDb = String(o.cliente || "").trim().toLowerCase();
+
+        const mesmoTel = telDigitos.length >= 8 && telDb === telDigitos;
+        const mesmoNome = nomeNorm.length >= 3 && nomeDb === nomeNorm;
+        return mesmoTel || mesmoNome;
+      });
+    }
+
+    function verificarAlertaOrcamentoAberto() {
+      const alerta = document.getElementById("alerta-orcamento-aberto");
+      if (!alerta) return;
+
+      const nome = document.getElementById("cliente-nome").value.trim();
+      const telefone = document.getElementById("cliente-telefone").value.trim();
+      const abertos = buscarOrcamentosEmAberto(nome, telefone);
+
+      if (!abertos.length) {
+        alerta.style.display = "none";
+        alerta.innerHTML = "";
+        return;
+      }
+
+      const fmtBRL = (v) => `R$ ${Number(v || 0).toFixed(2).replace(".", ",")}`;
+      const listaHtml = abertos.slice(0, 3).map(o => {
+        const dono = sessaoAtual && o.operador_usuario === sessaoAtual.usuario
+          ? "por você mesmo"
+          : `por <strong>${escaparAttr(o.operador)}</strong> (@${escaparAttr(o.operador_usuario)})`;
+        const dataFmt = o.criado_em ? new Date(o.criado_em).toLocaleDateString("pt-BR") : "—";
+        const statusTxt = o.status === "aprovado" ? "Aprovado" : "Pendente";
+        return `<div style="margin-top:4px;">• ${dataFmt} — ${fmtBRL(o.total)} (${statusTxt}) — aberto ${dono}</div>`;
+      }).join("");
+
+      alerta.innerHTML = `
+        <strong>Atenção:</strong> este cliente já possui <strong>${abertos.length} orçamento(s) em aberto</strong>:
+        ${listaHtml}
+      `;
+      alerta.style.display = "block";
+    }
+
+    function salvarOrcamentoNoHistorico() {
+      if (!sessaoAtual) return;
+      const nome = document.getElementById("cliente-nome").value.trim();
+      const telefone = document.getElementById("cliente-telefone").value.trim();
+      if (!nome || !telefone) return;
+
+      let total = 0;
+      const itensResumo = [];
+      servicosCatalogo.forEach(s => {
+        const qtd = state.quantidades[s.id] || 0;
+        if (qtd > 0) {
+          total += qtd * s.preco;
+          itensResumo.push(`${s.nome} (${qtd} ${s.unidade})`);
+        }
+      });
+
+      const forma = document.getElementById("forma-pagamento").value;
+      const parcelas = Number(document.getElementById("parcelas").value) || 1;
+      const fator = forma === "cartao" ? (JUROS_PARCELA[parcelas] || 1) : 1;
+      const totalFinal = total * fator;
+      const agora = new Date().toISOString();
+
+      const db = carregarOrcamentosDb();
+      db.unshift({
+        id: "orc-" + Date.now().toString(36),
+        cliente: nome,
+        telefone,
+        itens: itensResumo.join(", ") || "Sem itens",
+        forma,
+        parcelas,
+        total: totalFinal,
+        entrada50: totalFinal * 0.5,
+        status: state.approved ? "aprovado" : "pendente",
+        entrada_50_paga: state.entrada50Pago,
+        entrada_50_confirmada_em: state.entrada50Pago ? agora : null,
+        entrada_50_confirmada_por: state.entrada50Pago ? sessaoAtual.nome : null,
+        operador: sessaoAtual.nome,
+        operador_usuario: sessaoAtual.usuario,
+        criado_em: agora
+      });
+
+      salvarOrcamentosDb(db);
+    }
+
+    function confirmarEntrada50() {
+      if (!sessaoAtual) return;
+      const nome = document.getElementById("cliente-nome").value.trim();
+      const telefone = document.getElementById("cliente-telefone").value.trim();
+      if (!nome || !telefone) {
+        alert("Preencha nome e WhatsApp do cliente antes de confirmar a entrada de 50%.");
+        return;
+      }
+
+      const telDigitos = telefone.replace(/\D/g, "");
+      const clientesDb = carregarClientesDb();
+      const cliExistente = clientesDb.find(c => c._chave === `${telDigitos}|${nome.toLowerCase()}`);
+      if (!isAdmin() && cliExistente && cliExistente.cadastrado_por_usuario !== sessaoAtual.usuario) {
+        alert(`Este cliente foi cadastrado por @${cliExistente.cadastrado_por_usuario}. Apenas ele ou o Admin podem aprovar o recebimento.`);
+        return;
+      }
+
+      state.entrada50Pago = true;
+      state.approved = true;
+
+      const db = carregarOrcamentosDb();
+      const idx = db.findIndex(
+        o =>
+          String(o.telefone || "").replace(/\D/g, "") === telDigitos &&
+          String(o.cliente || "").toLowerCase() === nome.toLowerCase() &&
+          o.status !== "realizado" &&
+          (isAdmin() || o.operador_usuario === sessaoAtual.usuario)
+      );
+
+      const auditoria = {
+        entrada_50_paga: true,
+        entrada_50_confirmada_em: new Date().toISOString(),
+        entrada_50_confirmada_por: sessaoAtual.nome
+      };
+
+      if (idx >= 0) {
+        db[idx] = { ...db[idx], ...auditoria, status: "aprovado" };
+        salvarOrcamentosDb(db);
+      } else {
+        salvarOrcamentoNoHistorico();
+        const atualizado = carregarOrcamentosDb();
+        if (atualizado[0]) {
+          atualizado[0] = { ...atualizado[0], ...auditoria, status: "aprovado" };
+          salvarOrcamentosDb(atualizado);
+        }
+      }
+
+      renderResumo();
+      verificarAlertaOrcamentoAberto();
+      renderOrcamentosModal();
+    }
+
+    function confirmarEntrada50PorId(id) {
+      if (!sessaoAtual) return;
+      const db = carregarOrcamentosDb();
+      const item = db.find(o => o.id === id);
+      if (!item) return;
+
+      if (!isAdmin() && item.operador_usuario !== sessaoAtual.usuario) {
+        alert("Você só pode aprovar o recebimento de 50% nos seus próprios clientes.");
+        return;
+      }
+
+      item.entrada_50_paga = true;
+      item.status = "aprovado";
+      item.entrada_50_confirmada_em = new Date().toISOString();
+      item.entrada_50_confirmada_por = sessaoAtual.nome;
+      salvarOrcamentosDb(db);
+      renderOrcamentosModal();
+      verificarAlertaOrcamentoAberto();
+    }
+
+    function abrirModalOrcamentos() {
+      if (!sessaoAtual) return;
+      const titulo = document.getElementById("modal-orcamentos-titulo");
+      if (titulo) {
+        titulo.textContent = isAdmin()
+          ? "Orçamentos & Status (Admin)"
+          : `Meus Orçamentos (${sessaoAtual.nome})`;
+      }
+      renderOrcamentosModal();
+      document.getElementById("modal-orcamentos").classList.add("aberto");
+    }
+
+    function fecharModalOrcamentos() {
+      const modal = document.getElementById("modal-orcamentos");
+      if (modal) modal.classList.remove("aberto");
+    }
+
+    function alterarStatusOrcamento(id, novoStatus) {
+      if (!isAdmin()) return;
+      const db = carregarOrcamentosDb();
+      const item = db.find(o => o.id === id);
+      if (!item) return;
+      item.status = novoStatus;
+      if (novoStatus === "aprovado" || novoStatus === "realizado") {
+        item.entrada_50_paga = true;
+        if (!item.entrada_50_confirmada_em) {
+          item.entrada_50_confirmada_em = new Date().toISOString();
+          item.entrada_50_confirmada_por = sessaoAtual ? sessaoAtual.nome : "Admin";
+        }
+      } else if (novoStatus === "pendente") {
+        item.entrada_50_paga = false;
+        item.entrada_50_confirmada_em = null;
+        item.entrada_50_confirmada_por = null;
+      }
+      salvarOrcamentosDb(db);
+      renderOrcamentosModal();
+      verificarAlertaOrcamentoAberto();
+    }
+
+    function excluirOrcamentoDb(id) {
+      if (!isAdmin()) return;
+      salvarOrcamentosDb(carregarOrcamentosDb().filter(o => o.id !== id));
+      renderOrcamentosModal();
+      verificarAlertaOrcamentoAberto();
+    }
+
+    function renderOrcamentosModal() {
+      if (!sessaoAtual) return;
+      const admin = isAdmin();
+      const busca = (document.getElementById("filtro-orc-busca").value || "").trim().toLowerCase();
+      const statusFiltro = document.getElementById("filtro-orc-status").value;
+      const tbody = document.getElementById("orcamentos-tbody");
+      const meta = document.getElementById("orcamentos-meta");
+
+      const base = admin
+        ? carregarOrcamentosDb()
+        : carregarOrcamentosDb().filter(o => o.operador_usuario === sessaoAtual.usuario);
+
+      const filtrados = base.filter(o => {
+        const bateStatus = !statusFiltro || o.status === statusFiltro;
+        if (!bateStatus) return false;
+        if (!busca) return true;
+        return `${o.cliente} ${o.telefone} ${o.operador} ${o.itens}`.toLowerCase().includes(busca);
+      });
+
+      const fmtBRL = (v) => `R$ ${Number(v || 0).toFixed(2).replace(".", ",")}`;
+      const qtdPend = base.filter(o => o.status === "pendente").length;
+      const qtdAprov = base.filter(o => o.status === "aprovado").length;
+      const qtdReal = base.filter(o => o.status === "realizado").length;
+      meta.textContent = `${filtrados.length} exibido(s) • Pendentes: ${qtdPend} • Aprovados: ${qtdAprov} • Realizados: ${qtdReal}`;
+
+      if (!filtrados.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#94a3b8; text-align:center;">Nenhum orçamento encontrado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(o => {
+        const dataFmt = o.criado_em ? new Date(o.criado_em).toLocaleString("pt-BR") : "—";
+        const badge50 = o.entrada_50_paga
+          ? `<div class="badge-pago" title="Confirmado por ${escaparAttr(o.entrada_50_confirmada_por || "Operador")}">50% pago</div>`
+          : `<div class="badge-aguardando">Aguardando 50%</div>`;
+
+        const controleStatus = admin
+          ? `<select onchange="alterarStatusOrcamento('${escaparAttr(o.id)}', this.value)" class="select-status">
+               <option value="pendente" ${o.status === "pendente" ? "selected" : ""}>Pendente</option>
+               <option value="aprovado" ${o.status === "aprovado" ? "selected" : ""}>Aprovado</option>
+               <option value="realizado" ${o.status === "realizado" ? "selected" : ""}>Realizado</option>
+               <option value="cancelado" ${o.status === "cancelado" ? "selected" : ""}>Cancelado</option>
+             </select>`
+          : (o.entrada_50_paga
+              ? `<span class="status-ativo">Aprovado (50% pago)</span>`
+              : `<button type="button" class="btn-sucesso" style="padding:6px 10px; font-size:0.78rem;" onclick="confirmarEntrada50PorId('${escaparAttr(o.id)}')">Confirmar 50%</button>`);
+
+        const acao = admin
+          ? `<button type="button" class="btn-perigo" onclick="excluirOrcamentoDb('${escaparAttr(o.id)}')">Excluir</button>`
+          : `<span style="color:#94a3b8; font-size:0.78rem;">—</span>`;
+
+        return `
+          <tr>
+            <td><strong>${escaparAttr(o.cliente)}</strong><div style="font-size:0.75rem;color:#94a3b8;">${escaparAttr(o.telefone)}</div></td>
+            <td style="max-width:220px;font-size:0.8rem;">${escaparAttr(o.itens)}</td>
+            <td style="white-space:nowrap;"><strong>${fmtBRL(o.total)}</strong><div style="font-size:0.75rem;color:#94a3b8;">50%: ${fmtBRL(o.entrada50)}</div>${badge50}</td>
+            <td>${escaparAttr(o.operador)}</td>
+            <td style="white-space:nowrap;">${dataFmt}</td>
+            <td>${controleStatus}</td>
+            <td>${acao}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportarOrcamentosCsv() {
+      if (!isAdmin()) return;
+      const db = carregarOrcamentosDb();
+      const header = ["id", "cliente", "telefone", "itens", "total", "entrada50", "status", "entrada_50_paga", "entrada_50_confirmada_por", "entrada_50_confirmada_em", "operador", "criado_em"];
+      const linhas = [header.join(";")].concat(
+        db.map(o => header.map(k => `"${String(o[k] ?? "").replace(/"/g, '""')}"`).join(";"))
+      );
+      const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "lstech_orcamentos_status.csv";
+      a.click();
+    }
+
+    /* ===== 4. BANCO DE CLIENTES & AUDITORIA ===== */
+    function carregarClientesDb() {
+      try {
+        const raw = localStorage.getItem(CLIENTES_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function salvarClientesDb(lista) {
+      localStorage.setItem(CLIENTES_STORAGE_KEY, JSON.stringify(lista));
+    }
+
+    function registrarClienteNoHistorico() {
+      if (!sessaoAtual) return;
+      const nome = document.getElementById("cliente-nome").value.trim();
+      const telefone = document.getElementById("cliente-telefone").value.trim();
+      const endereco = document.getElementById("cliente-endereco").value.trim();
+      const telDigitos = telefone.replace(/\D/g, "");
+      if (!nome || telDigitos.length < 8) return;
+
+      const db = carregarClientesDb();
+      const chave = `${telDigitos}|${nome.toLowerCase()}`;
+      const idx = db.findIndex(item => item._chave === chave);
+      const agora = new Date().toISOString();
+
+      const registro = {
+        _chave: chave,
+        id: idx >= 0 ? db[idx].id : "cli-" + Date.now().toString(36),
+        nome,
+        telefone,
+        endereco,
+        cadastrado_por_usuario: idx >= 0 ? db[idx].cadastrado_por_usuario : sessaoAtual.usuario,
+        cadastrado_por_nome: idx >= 0 ? db[idx].cadastrado_por_nome : sessaoAtual.nome,
+        cadastrado_por_role: idx >= 0 ? db[idx].cadastrado_por_role : sessaoAtual.role,
+        criado_em: idx >= 0 ? db[idx].criado_em : agora,
+        atualizado_em: agora
+      };
+
+      if (idx >= 0) db[idx] = registro;
+      else db.unshift(registro);
+
+      salvarClientesDb(db);
+    }
+
+    function abrirModalClientes() {
+      if (!sessaoAtual) return;
+      const titulo = document.getElementById("modal-clientes-titulo");
+      const wrapColab = document.getElementById("filtro-cliente-colab-wrap");
+      const admin = isAdmin();
+
+      if (titulo) {
+        titulo.textContent = admin
+          ? "Clientes Cadastrados & Auditoria (Admin)"
+          : `Meus Clientes (${sessaoAtual.nome})`;
+      }
+      if (wrapColab) {
+        wrapColab.style.display = admin ? "block" : "none";
+      }
+
+      popularFiltroColaboradoresClientes();
+      renderClientesModal();
+      document.getElementById("modal-clientes").classList.add("aberto");
+    }
+
+    function fecharModalClientes() {
+      const modal = document.getElementById("modal-clientes");
+      if (modal) modal.classList.remove("aberto");
+    }
+
+    function popularFiltroColaboradoresClientes() {
+      const select = document.getElementById("filtro-cliente-colab");
+      if (!select) return;
+      const valorAtual = select.value;
+      const db = carregarClientesDb();
+      const mapa = new Map();
+
+      mapa.set(ADMIN_USER.usuario, ADMIN_USER.nome);
+      colaboradores.forEach(c => mapa.set(c.usuario, c.nome));
+      db.forEach(cli => {
+        if (cli.cadastrado_por_usuario && !mapa.has(cli.cadastrado_por_usuario)) {
+          mapa.set(cli.cadastrado_por_usuario, cli.cadastrado_por_nome || cli.cadastrado_por_usuario);
+        }
+      });
+
+      select.innerHTML = `<option value="">Todos</option>` +
+        Array.from(mapa.entries())
+          .map(([usuario, nome]) => `<option value="${escaparAttr(usuario)}">${escaparAttr(nome)} (@${escaparAttr(usuario)})</option>`)
+          .join("");
+
+      select.value = mapa.has(valorAtual) ? valorAtual : "";
+    }
+
+    function renderClientesModal() {
+      if (!sessaoAtual) return;
+      const admin = isAdmin();
+      const busca = (document.getElementById("filtro-cliente-busca").value || "").trim().toLowerCase();
+      const filtroColab = admin ? document.getElementById("filtro-cliente-colab").value : sessaoAtual.usuario;
+      const tbody = document.getElementById("clientes-tbody");
+      const meta = document.getElementById("clientes-meta");
+
+      const todos = admin
+        ? carregarClientesDb()
+        : carregarClientesDb().filter(c => c.cadastrado_por_usuario === sessaoAtual.usuario);
+
+      const filtrados = todos.filter(c => {
+        const bateColab = !filtroColab || c.cadastrado_por_usuario === filtroColab;
+        if (!bateColab) return false;
+        if (!busca) return true;
+        return (
+          String(c.nome || "").toLowerCase().includes(busca) ||
+          String(c.telefone || "").toLowerCase().includes(busca) ||
+          String(c.endereco || "").toLowerCase().includes(busca)
+        );
+      });
+
+      meta.textContent = `Exibindo ${filtrados.length} de ${todos.length} cliente(s) cadastrado(s).`;
+
+      if (!filtrados.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:#94a3b8; text-align:center;">Nenhum cliente encontrado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(c => {
+        const dataFmt = c.criado_em ? new Date(c.criado_em).toLocaleString("pt-BR") : "—";
+        const telWa = String(c.telefone || "").replace(/\D/g, "");
+        const btnAcao = admin
+          ? `<button type="button" class="btn-perigo" onclick="excluirClienteDb('${escaparAttr(c.id)}')">Excluir</button>`
+          : `<span style="color:#94a3b8; font-size:0.78rem;">—</span>`;
+
+        return `
+          <tr>
+            <td><strong>${escaparAttr(c.nome)}</strong></td>
+            <td>
+              ${telWa ? `<a href="https://wa.me/55${telWa}" target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:none;">${escaparAttr(c.telefone)}</a>` : escaparAttr(c.telefone)}
+            </td>
+            <td>${escaparAttr(c.endereco || "—")}</td>
+            <td>
+              ${escaparAttr(c.cadastrado_por_nome || c.cadastrado_por_usuario)}
+              <div style="font-size:0.75rem; color:#94a3b8;">@${escaparAttr(c.cadastrado_por_usuario)} (${escaparAttr(c.cadastrado_por_role || "colaborador")})</div>
+            </td>
+            <td style="white-space:nowrap;">${dataFmt}</td>
+            <td>${btnAcao}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function excluirClienteDb(id) {
+      if (!isAdmin()) return;
+      const novaLista = carregarClientesDb().filter(c => c.id !== id);
+      salvarClientesDb(novaLista);
+      renderClientesModal();
+    }
+
+    function exportarClientesCsv() {
+      if (!isAdmin()) return;
+      const db = carregarClientesDb();
+      const header = ["id", "nome", "telefone", "endereco", "cadastrado_por_nome", "cadastrado_por_usuario", "cadastrado_por_role", "criado_em"];
+      const linhas = [header.join(";")].concat(
+        db.map(c => header.map(k => `"${String(c[k] || "").replace(/"/g, '""')}"`).join(";"))
+      );
+      const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lstech_clientes_auditoria.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ===== 5. CATÁLOGO EDITÁVEL (SOMENTE ADMIN) ===== */
+    function carregarCatalogo() {
+      try {
+        const raw = localStorage.getItem(CATALOGO_STORAGE_KEY);
+        if (!raw) return SERVICOS_PADRAO.map(item => ({ ...item }));
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (_) {}
+      return SERVICOS_PADRAO.map(item => ({ ...item }));
+    }
+
+    function persistirCatalogo() {
+      localStorage.setItem(CATALOGO_STORAGE_KEY, JSON.stringify(servicosCatalogo));
+    }
+
+    function abrirModalCatalogo() {
+      if (!isAdmin()) return;
+      catalogoRascunho = servicosCatalogo.map(item => ({ ...item }));
+      renderCatalogoModal();
+      document.getElementById("modal-catalogo").classList.add("aberto");
+    }
+
+    function fecharModalCatalogo() {
+      const modal = document.getElementById("modal-catalogo");
+      if (modal) modal.classList.remove("aberto");
+    }
+
+    function renderCatalogoModal() {
+      const lista = document.getElementById("catalogo-lista");
+      lista.innerHTML = catalogoRascunho.map((item, idx) => `
+        <div class="catalogo-row">
+          <input type="text" value="${escaparAttr(item.nome)}" onchange="atualizarRascunho(${idx}, 'nome', this.value)" aria-label="Nome do serviço" />
+          <select onchange="atualizarRascunho(${idx}, 'categoria', this.value)" aria-label="Categoria">
+            <option value="seguranca" ${item.categoria === "seguranca" ? "selected" : ""}>Segurança</option>
+            <option value="eletrica" ${item.categoria === "eletrica" ? "selected" : ""}>Elétrica</option>
+          </select>
+          <select onchange="atualizarRascunho(${idx}, 'unidade', this.value)" aria-label="Unidade">
+            <option value="un" ${item.unidade === "un" ? "selected" : ""}>un</option>
+            <option value="m" ${item.unidade === "m" ? "selected" : ""}>m</option>
+          </select>
+          <input type="number" min="0" step="0.01" value="${Number(item.preco)}" onchange="atualizarRascunho(${idx}, 'preco', this.value)" aria-label="Preço" />
+          <button type="button" class="btn-perigo" onclick="removerRascunho(${idx})">Remover</button>
+        </div>
+      `).join("");
+    }
+
+    function atualizarRascunho(idx, campo, valor) {
+      if (!isAdmin() || !catalogoRascunho[idx]) return;
+      if (campo === "preco") {
+        catalogoRascunho[idx].preco = Math.max(0, Number(valor) || 0);
+      } else {
+        catalogoRascunho[idx][campo] = String(valor).trim();
+      }
+    }
+
+    function adicionarServicoCatalogo(event) {
+      event.preventDefault();
+      if (!isAdmin()) return;
+      const nome = document.getElementById("novo-servico-nome").value.trim();
+      const categoria = document.getElementById("novo-servico-cat").value;
+      const unidade = document.getElementById("novo-servico-un").value;
+      const preco = Math.max(0, Number(document.getElementById("novo-servico-preco").value) || 0);
+      if (!nome) return;
+
+      const id = "srv-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+      catalogoRascunho.push({ id, nome, categoria, unidade, preco });
+      document.getElementById("novo-servico-nome").value = "";
+      document.getElementById("novo-servico-preco").value = "";
+      renderCatalogoModal();
+    }
+
+    function removerRascunho(idx) {
+      if (!isAdmin() || catalogoRascunho.length <= 1) return;
+      catalogoRascunho.splice(idx, 1);
+      renderCatalogoModal();
+    }
+
+    function restaurarCatalogoPadrao() {
+      if (!isAdmin()) return;
+      catalogoRascunho = SERVICOS_PADRAO.map(item => ({ ...item }));
+      renderCatalogoModal();
+    }
+
+    function salvarEFecharCatalogo() {
+      if (!isAdmin()) return;
+      servicosCatalogo = catalogoRascunho
+        .filter(item => item.nome && item.nome.trim().length > 0)
+        .map(item => ({
+          id: item.id,
+          nome: item.nome.trim(),
+          categoria: item.categoria === "eletrica" ? "eletrica" : "seguranca",
+          unidade: item.unidade === "m" ? "m" : "un",
+          preco: Math.max(0, Number(item.preco) || 0)
+        }));
+
+      const idsValidos = new Set(servicosCatalogo.map(s => s.id));
+      Object.keys(state.quantidades).forEach(id => {
+        if (!idsValidos.has(id)) delete state.quantidades[id];
+      });
+
+      persistirCatalogo();
+      renderServicos();
+      renderResumo();
+      fecharModalCatalogo();
+    }
+
+    /* ===== 6. CADASTRO DE COLABORADORES (SOMENTE ADMIN) ===== */
+    function abrirModalColaboradores() {
+      if (!isAdmin()) return;
+      renderColaboradoresModal();
+      document.getElementById("modal-colaboradores").classList.add("aberto");
+    }
+
+    function fecharModalColaboradores() {
+      const modal = document.getElementById("modal-colaboradores");
+      if (modal) modal.classList.remove("aberto");
+    }
+
+    function criarColaborador(event) {
+      event.preventDefault();
+      if (!isAdmin()) return;
+
+      const nome = document.getElementById("colab-nome").value.trim();
+      const usuario = document.getElementById("colab-usuario").value.trim().toLowerCase().replace(/\s+/g, "");
+      const senha = document.getElementById("colab-senha").value;
+
+      if (!nome || !usuario || senha.length < 4) return;
+      if (usuario === ADMIN_USER.usuario) {
+        alert("Este usuário é reservado ao administrador.");
+        return;
+      }
+      if (colaboradores.some(c => c.usuario === usuario)) {
+        alert("Já existe um colaborador com esse usuário.");
+        return;
+      }
+
+      colaboradores.push({
+        id: "colab-" + Date.now().toString(36),
+        nome,
+        usuario,
+        senha,
+        role: "colaborador",
+        ativo: true
+      });
+
+      persistirColaboradores();
+      document.getElementById("colab-nome").value = "";
+      document.getElementById("colab-usuario").value = "";
+      document.getElementById("colab-senha").value = "";
+      renderColaboradoresModal();
+    }
+
+    function alternarStatusColaborador(id) {
+      if (!isAdmin()) return;
+      const item = colaboradores.find(c => c.id === id);
+      if (!item) return;
+      item.ativo = !item.ativo;
+      persistirColaboradores();
+      renderColaboradoresModal();
+    }
+
+    function removerColaborador(id) {
+      if (!isAdmin()) return;
+      colaboradores = colaboradores.filter(c => c.id !== id);
+      persistirColaboradores();
+      renderColaboradoresModal();
+    }
+
+    function renderColaboradoresModal() {
+      const lista = document.getElementById("colaboradores-lista");
+      if (!colaboradores.length) {
+        lista.innerHTML = `<p style="color:#94a3b8;">Nenhum colaborador cadastrado.</p>`;
+        return;
+      }
+
+      lista.innerHTML = colaboradores.map(c => `
+        <div class="colab-row">
+          <div>
+            <strong>${escaparAttr(c.nome)}</strong>
+            <span style="color:#94a3b8; font-size:0.85rem;"> (@${escaparAttr(c.usuario)})</span>
+            <span class="${c.ativo ? "status-ativo" : "status-inativo"}"> • ${c.ativo ? "Ativo" : "Inativo"}</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-secundario" style="padding:6px 10px; font-size:0.8rem;" onclick="alternarStatusColaborador('${c.id}')">
+              ${c.ativo ? "Desativar" : "Ativar"}
+            </button>
+            <button type="button" class="btn-perigo" onclick="removerColaborador('${c.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escaparAttr(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    /* ===== 7. SERVIÇOS E ESTADO ===== */
+    function carregarEstadoSalvo() {
+      try {
+        const raw = localStorage.getItem(ESTADO_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.clienteNome) document.getElementById("cliente-nome").value = saved.clienteNome;
+        if (saved.clienteTelefone) document.getElementById("cliente-telefone").value = saved.clienteTelefone;
+        if (saved.clienteEndereco) document.getElementById("cliente-endereco").value = saved.clienteEndereco;
+        if (saved.formaPagamento) document.getElementById("forma-pagamento").value = saved.formaPagamento;
+        if (saved.parcelas) document.getElementById("parcelas").value = saved.parcelas;
+        if (saved.quantidades) state.quantidades = saved.quantidades;
+        state.approved = Boolean(saved.approved);
+        state.entrada50Pago = Boolean(saved.entrada50Pago);
+        aplicarBloqueioChavePix();
+        validarBloqueioCliente();
+        renderServicos();
+      } catch (_) {}
+    }
+
+    function salvarEstado() {
+      aplicarBloqueioChavePix();
+      const payload = {
+        clienteNome: document.getElementById("cliente-nome").value,
+        clienteTelefone: document.getElementById("cliente-telefone").value,
+        clienteEndereco: document.getElementById("cliente-endereco").value,
+        formaPagamento: document.getElementById("forma-pagamento").value,
+        parcelas: document.getElementById("parcelas").value,
+        chavePix: CHAVE_PIX_FIXA,
+        quantidades: state.quantidades,
+        approved: state.approved,
+        entrada50Pago: state.entrada50Pago
+      };
+      localStorage.setItem(ESTADO_STORAGE_KEY, JSON.stringify(payload));
+      registrarClienteNoHistorico();
+    }
+
+    function validarBloqueioCliente() {
+      const nome = document.getElementById("cliente-nome").value.trim();
+      const tel = document.getElementById("cliente-telefone").value.trim();
+      const secao = document.getElementById("secao-servicos");
+      if (nome && tel) {
+        secao.classList.remove("bloqueado");
+      } else {
+        secao.classList.add("bloqueado");
+      }
+    }
+
+    function atualizarEstado() {
+      validarBloqueioCliente();
+      verificarAlertaOrcamentoAberto();
+      renderResumo();
+      salvarEstado();
+    }
+
+    function filtrarServicos(cat, btn) {
+      state.filtro = cat;
+      document.querySelectorAll(".filtro-btn").forEach(b => b.classList.remove("ativo"));
+      btn.classList.add("ativo");
+      renderServicos();
+    }
+
+    function renderServicos() {
+      const grid = document.getElementById("servicos-grid");
+      const lista = state.filtro === "todos"
+        ? servicosCatalogo
+        : servicosCatalogo.filter(s => s.categoria === state.filtro);
+
+      grid.innerHTML = lista.map(s => {
+        const qtd = state.quantidades[s.id] || 0;
+        return `
+          <div class="servico-item">
+            <div class="servico-topo">
+              <strong>${escaparAttr(s.nome)}</strong>
+              <span class="badge">${s.categoria === "seguranca" ? "Segurança" : "Elétrica"}</span>
+            </div>
+            <small style="color:#94a3b8;">R$ ${Number(s.preco).toFixed(2).replace(".", ",")} / ${s.unidade}</small>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value="${qtd}"
+              aria-label="Quantidade de ${escaparAttr(s.nome)}"
+              onchange="setQuantidade('${s.id}', this.value)"
+            />
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setQuantidade(id, valor) {
+      const num = Math.max(0, Number(valor) || 0);
+      state.quantidades[id] = num;
+      renderResumo();
+      salvarEstado();
+    }
+
+    function renderResumo() {
+      aplicarBloqueioChavePix();
+      const forma = document.getElementById("forma-pagamento").value;
+      const parcelasWrap = document.getElementById("parcelas-wrap");
+      parcelasWrap.style.display = forma === "cartao" ? "block" : "none";
+
+      let subtotal = 0;
+      const linhas = [];
+
+      servicosCatalogo.forEach(s => {
+        const qtd = state.quantidades[s.id] || 0;
+        if (qtd > 0) {
+          const totalItem = qtd * s.preco;
+          subtotal += totalItem;
+          linhas.push(`
+            <div class="resumo-linha">
+              <span>${escaparAttr(s.nome)} (${qtd} ${s.unidade})</span>
+              <strong>R$ ${totalItem.toFixed(2).replace(".", ",")}</strong>
+            </div>
+          `);
+        }
+      });
+
+      const parcelas = Number(document.getElementById("parcelas").value) || 1;
+      const fator = forma === "cartao" ? (JUROS_PARCELA[parcelas] || 1) : 1;
+      const totalFinal = subtotal * fator;
+
+      const fmtBRL = (v) => `R$ ${Number(v || 0).toFixed(2).replace(".", ",")}`;
+      const entrada50 = totalFinal * 0.5;
+      const totalFmt = fmtBRL(totalFinal);
+      const entrada50Fmt = fmtBRL(entrada50);
+
+      document.getElementById("resumo-itens").innerHTML =
+        linhas.length ? linhas.join("") : `<p style="color:#94a3b8;">Nenhum item selecionado.</p>`;
+
+      const detalheParcela = forma === "cartao" && parcelas > 1
+        ? ` (${parcelas}x de ${fmtBRL(totalFinal / parcelas)})`
+        : "";
+
+      document.getElementById("total-geral").textContent = `Total: ${totalFmt}${detalheParcela}`;
+      document.getElementById("entrada-50-box").textContent = `Entrada (50%): ${entrada50Fmt}${state.entrada50Pago ? " ✓ Paga" : ""}`;
+      document.getElementById("restante-50-box").textContent = `Restante na entrega (50%): ${entrada50Fmt}`;
+      document.getElementById("pix-payload").textContent =
+        `Chave: ${CHAVE_PIX_FIXA} • Entrada (50%): ${entrada50Fmt} • Restante na entrega: ${entrada50Fmt}`;
+
+      document.getElementById("status-aprovacao-txt").textContent =
+        state.approved ? "Aprovado" : "Pendente";
+
+      const btnConfirmar = document.getElementById("btn-confirmar-entrada");
+      if (btnConfirmar) {
+        btnConfirmar.textContent = state.entrada50Pago
+          ? "Entrada 50% Confirmada ✓"
+          : "Confirmar Entrada 50% (Aprovar)";
+      }
+
+      atualizarLinkAprovacaoWhatsApp(totalFinal, entrada50);
+      salvarEstado();
+    }
+
+    function atualizarLinkAprovacaoWhatsApp(totalFinal, entrada50) {
+      const nome = document.getElementById("cliente-nome").value.trim() || "Cliente";
+      const status = state.approved ? "APROVADO" : "PENDENTE";
+      const fmtBRL = (v) => `R$ ${Number(v || 0).toFixed(2).replace(".", ",")}`;
+      const texto = encodeURIComponent(
+        `Olá LS TECH! Orçamento [${status}] para ${nome} — Total: ${fmtBRL(totalFinal)}. Entrada Pix (50%): ${fmtBRL(entrada50)}.`
+      );
+      document.getElementById("link-aprovacao-whatsapp").href =
+        `https://wa.me/${COMPANY_WHATSAPP}?text=${texto}`;
+    }
+
+    function alternarAprovacao() {
+      state.approved = !state.approved;
+      if (!state.approved) state.entrada50Pago = false;
+      renderResumo();
+    }
+
+    function limparOrcamento() {
+      state.quantidades = {};
+      state.approved = false;
+      state.entrada50Pago = false;
+      localStorage.removeItem(ESTADO_STORAGE_KEY);
+      aplicarBloqueioChavePix();
+      renderServicos();
+      renderResumo();
+      verificarAlertaOrcamentoAberto();
+    }
+
+    function exportarPDF() {
+      aplicarBloqueioChavePix();
+      const nome = document.getElementById("cliente-nome").value.trim();
+      const telefone = document.getElementById("cliente-telefone").value.trim();
+      const abertos = buscarOrcamentosEmAberto(nome, telefone);
+
+      if (abertos.length > 0) {
+        const resumo = abertos.map(o => `${o.status.toUpperCase()} (${o.operador})`).join(", ");
+        const continuar = confirm(
+          `Este cliente já tem ${abertos.length} orçamento(s) em aberto: ${resumo}.\n\nDeseja gerar um novo orçamento mesmo assim?`
+        );
+        if (!continuar) return;
+      }
+
+      registrarClienteNoHistorico();
+      salvarOrcamentoNoHistorico();
+      verificarAlertaOrcamentoAberto();
+      window.print();
+    }
+  </script>
+</body>
+</html>
